@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "HubToHub - API de paquetes - DWES03 TE2",
+    "description": "Consultas de la API REST de HubToHub para gestionar paquetes (CRUD). Los datos se guardan en un fichero CSV.\n\nAntes de probar, arranca el servidor con `php -S localhost:8000 index.php` en la carpeta del proyecto. Haz los pasos 4, 5 y 6 en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Paso 1: Obtener todos los paquetes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/paquetes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes"
+          ]
+        },
+        "description": "Devuelve la lista de todos los paquetes guardados en el CSV.\n\n**Respuesta esperada:** 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 2: Obtener un paquete por su ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/paquetes/3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes",
+            "3"
+          ]
+        },
+        "description": "Devuelve los datos del paquete con ese id. Cambia el número de la URL para consultar otro.\n\n**Respuesta esperada:** 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 3: Paquete que no existe",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/paquetes/99",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes",
+            "99"
+          ]
+        },
+        "description": "Pide un id que no está en el CSV.\n\n**Respuesta esperada:** 404 Not Found con el mensaje «Paquete no encontrado»."
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 4: Crear un paquete",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/paquetes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes"
+          ]
+        },
+        "description": "Crea un paquete nuevo con los datos del body en JSON. El id se genera solo.\n\n**Respuesta esperada:** 201 Created con el paquete creado.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tipo\": \"envio\",\n  \"tienda\": \"Amazon\",\n  \"descripcion\": \"Auriculares\",\n  \"transportista\": \"SEUR\",\n  \"codigoSeguimiento\": \"SEU123456\",\n  \"puntoEntrega\": \"domicilio\",\n  \"fechaEntrega\": \"2026-12-20\",\n  \"franjaHoraria\": \"10:00-14:00\",\n  \"fechaLimiteDevolucion\": \"2027-01-20\",\n  \"importe\": 29.99,\n  \"reembolsado\": \"no\",\n  \"estado\": \"pendiente\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 5: Modificar un paquete",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/paquetes/8",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes",
+            "8"
+          ]
+        },
+        "description": "Modifica el paquete con ese id con los datos del body. En el ejemplo se cambia el estado a entregado.\n\n**Respuesta esperada:** 200 OK con el paquete modificado.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tipo\": \"envio\",\n  \"tienda\": \"Amazon\",\n  \"descripcion\": \"Auriculares\",\n  \"transportista\": \"SEUR\",\n  \"codigoSeguimiento\": \"SEU123456\",\n  \"puntoEntrega\": \"domicilio\",\n  \"fechaEntrega\": \"2026-12-20\",\n  \"franjaHoraria\": \"10:00-14:00\",\n  \"fechaLimiteDevolucion\": \"2027-01-20\",\n  \"importe\": 29.99,\n  \"reembolsado\": \"no\",\n  \"estado\": \"entregado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 6: Borrar un paquete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/paquetes/8",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "paquetes",
+            "8"
+          ]
+        },
+        "description": "Borra el paquete con ese id del CSV.\n\n**Respuesta esperada:** 204 No Content, sin cuerpo."
+      },
+      "response": []
+    },
+    {
+      "name": "Paso 7: Ruta que no existe",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/otraruta",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "otraruta"
+          ]
+        },
+        "description": "Pide una ruta que no está definida en el Router.\n\n**Respuesta esperada:** 404 Not Found con el mensaje «Ruta no encontrada»."
+      },
+      "response": []
+    }
+  ]
+}
