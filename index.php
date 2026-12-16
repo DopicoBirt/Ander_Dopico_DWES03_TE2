@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/src/Respuesta.php';
+require_once __DIR__ . '/src/Model/Paquete.php';
 require_once __DIR__ . '/src/Data/PaqueteDataHandler.php';
 require_once __DIR__ . '/src/Controller/PaqueteController.php';
 require_once __DIR__ . '/src/Router/Router.php';

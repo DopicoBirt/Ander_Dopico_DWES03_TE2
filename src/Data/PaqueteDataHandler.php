@@ -1,14 +1,17 @@
 <?php
 
+// Acceso a datos: lee y escribe los paquetes en el fichero CSV
 class PaqueteDataHandler
 {
     private string $ruta;
 
+    // Guarda la ruta del fichero CSV
     public function __construct()
     {
         $this->ruta = __DIR__ . '/paquetes.csv';
     }
 
+    // Lee el CSV y devuelve un array de objetos Paquete
     public function obtenerTodos(): array
     {
         $paquetes = [];
@@ -16,20 +19,21 @@ class PaqueteDataHandler
         $cabecera = fgetcsv($fichero, 0, ',', '"', '');
 
         while (($fila = fgetcsv($fichero, 0, ',', '"', '')) !== false) {
-            $paquetes[] = array_combine($cabecera, $fila);
+            $paquetes[] = new Paquete(array_combine($cabecera, $fila));
         }
 
         fclose($fichero);
         return $paquetes;
     }
 
-    public function obtenerPorId(string $id): ?array
+    // Busca un paquete por su id; devuelve null si no existe
+    public function obtenerPorId(string $id): ?Paquete
     {
         $paquetes = $this->obtenerTodos();
         $encontrado = null;
 
         foreach ($paquetes as $paquete) {
-            if ($paquete['id'] === $id) {
+            if ($paquete->getId() === $id) {
                 $encontrado = $paquete;
             }
         }
@@ -37,6 +41,7 @@ class PaqueteDataHandler
         return $encontrado;
     }
 
+    // Escribe todos los paquetes en el CSV (sobrescribe el fichero)
     private function guardarTodos(array $paquetes): void
     {
         $cabecera = ['id', 'tipo', 'tienda', 'descripcion', 'transportista', 'codigoSeguimiento', 'puntoEntrega', 'fechaEntrega', 'franjaHoraria', 'fechaLimiteDevolucion', 'importe', 'reembolsado', 'estado'];
@@ -44,28 +49,26 @@ class PaqueteDataHandler
         fputcsv($fichero, $cabecera, ',', '"', '');
 
         foreach ($paquetes as $paquete) {
-            fputcsv($fichero, $paquete, ',', '"', '');
+            fputcsv($fichero, $paquete->toArray(), ',', '"', '');
         }
 
         fclose($fichero);
     }
 
-    public function crear(array $datos): array
+    // Crea un paquete nuevo con el siguiente id libre
+    public function crear(array $datos): Paquete
     {
         $paquetes = $this->obtenerTodos();
         $mayorId = 0;
 
         foreach ($paquetes as $paquete) {
-            if ((int) $paquete['id'] > $mayorId) {
-                $mayorId = (int) $paquete['id'];
+            if ((int) $paquete->getId() > $mayorId) {
+                $mayorId = (int) $paquete->getId();
             }
         }
 
-        $nuevo = ['id' => (string) ($mayorId + 1)];
-
-        foreach (['tipo', 'tienda', 'descripcion', 'transportista', 'codigoSeguimiento', 'puntoEntrega', 'fechaEntrega', 'franjaHoraria', 'fechaLimiteDevolucion', 'importe', 'reembolsado', 'estado'] as $campo) {
-            $nuevo[$campo] = $datos[$campo] ?? '';
-        }
+        $datos['id'] = (string) ($mayorId + 1);
+        $nuevo = new Paquete($datos);
 
         $paquetes[] = $nuevo;
         $this->guardarTodos($paquetes);
@@ -73,19 +76,22 @@ class PaqueteDataHandler
         return $nuevo;
     }
 
-    public function actualizar(string $id, array $datos): ?array
+    // Modifica los datos recibidos de un paquete; devuelve null si no existe
+    public function actualizar(string $id, array $datos): ?Paquete
     {
         $paquetes = $this->obtenerTodos();
         $actualizado = null;
 
         foreach ($paquetes as $indice => $paquete) {
-            if ($paquete['id'] === $id) {
-                foreach (['tipo', 'tienda', 'descripcion', 'transportista', 'codigoSeguimiento', 'puntoEntrega', 'fechaEntrega', 'franjaHoraria', 'fechaLimiteDevolucion', 'importe', 'reembolsado', 'estado'] as $campo) {
-                    if (array_key_exists($campo, $datos)) {
-                        $paquetes[$indice][$campo] = $datos[$campo];
+            if ($paquete->getId() === $id) {
+                $datosActuales = $paquete->toArray();
+                foreach ($datosActuales as $campo => $valor) {
+                    if ($campo !== 'id' && array_key_exists($campo, $datos)) {
+                        $datosActuales[$campo] = $datos[$campo];
                     }
                 }
-                $actualizado = $paquetes[$indice];
+                $actualizado = new Paquete($datosActuales);
+                $paquetes[$indice] = $actualizado;
             }
         }
 
@@ -96,6 +102,7 @@ class PaqueteDataHandler
         return $actualizado;
     }
 
+    // Borra un paquete por su id; devuelve true si lo ha borrado
     public function borrar(string $id): bool
     {
         $paquetes = $this->obtenerTodos();
@@ -103,7 +110,7 @@ class PaqueteDataHandler
         $borrado = false;
 
         foreach ($paquetes as $paquete) {
-            if ($paquete['id'] === $id) {
+            if ($paquete->getId() === $id) {
                 $borrado = true;
             } else {
                 $quedan[] = $paquete;
